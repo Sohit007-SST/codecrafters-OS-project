@@ -9,7 +9,7 @@ public class Main {
             System.out.print("$ ");
             String input = scanner.nextLine();
             
-            
+
             if(input.equals("exit")){
                 break;
             }
@@ -45,7 +45,42 @@ public class Main {
                 }
             }
             else{
-                System.out.println(input + ": command not found");
+                System.out.println(input + ": command not found");String[] parts = input.split(" ");
+    String command = parts[0];
+
+    String path = System.getenv("PATH");
+    String[] directories = path.split(File.pathSeparator);
+
+    File executable = null;
+
+    for (String dir : directories) {
+        File file = new File(dir, command);
+
+        if (file.exists() && file.canExecute()) {
+            executable = file;
+            break;
+        }
+    }
+
+    if (executable == null) {
+        System.out.println(command + ": command not found");
+    } else {
+
+        ProcessBuilder pb = new ProcessBuilder(parts);
+        pb.environment().put("PATH", path);
+
+        Process process = pb.start();
+
+        try (Scanner outputScanner =
+                     new Scanner(process.getInputStream())) {
+
+            while (outputScanner.hasNextLine()) {
+                System.out.println(outputScanner.nextLine());
+            }
+        }
+
+        process.waitFor();
+    }
             }
         }
     }
