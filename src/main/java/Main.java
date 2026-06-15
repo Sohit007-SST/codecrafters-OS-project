@@ -50,7 +50,7 @@ public class Main {
 
                     if (executable != null) {
                         System.out.println(command + " is " +
-                                           executable.getAbsolutePath());
+                                executable.getAbsolutePath());
                     } else {
                         System.out.println(command + ": not found");
                     }
@@ -66,15 +66,11 @@ public class Main {
 
                 if (executable != null) {
 
-                    parts[0] = executable.getAbsolutePath();
-
-                    Process process =
-                            new ProcessBuilder(parts)
-                                    .redirectErrorStream(true)
-                                    .start();
+                    Process process = new ProcessBuilder(parts)
+                            .redirectErrorStream(true)
+                            .start();
 
                     process.getInputStream().transferTo(System.out);
-
                     process.waitFor();
 
                 } else {
@@ -82,5 +78,7 @@ public class Main {
                 }
             }
         }
+
+        scanner.close();
     }
 }
