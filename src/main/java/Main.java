@@ -21,6 +21,7 @@ public class Main {
     public static void main(String[] args) throws Exception {
 
         Scanner scanner = new Scanner(System.in);
+        File currentDirectory = new File(System.getProperty("user.dir"))
 
         while (true) {
             System.out.print("$ ");
@@ -35,8 +36,30 @@ public class Main {
             }
 
             else if (input.equals("pwd")){
-                System.out.println(System.getProperty("user.dir"));
+                System.out.println(currentDirectory.getAbsolutePath());
             }
+            else if (input.startsWith("cd ")) {
+
+                 String path = input.substring(3).trim();
+
+                 File target;
+
+                 if (path.equals("~")) {
+                     target = new File(System.getProperty("user.home"));
+                 } else {
+                 target = new File(path);
+
+                 if (!target.isAbsolute()) {
+                         target = new File(currentDirectory, path);
+                 }
+                 }
+
+                  if (target.exists() && target.isDirectory()) {
+                      currentDirectory = target.getCanonicalFile();
+                  } else {
+                    System.out.println("cd: " + path + ": No such file or directory");
+                     }
+                  }
 
             else if (input.startsWith("type ")) {
 
@@ -45,7 +68,8 @@ public class Main {
                 if (command.equals("echo")
                         || command.equals("exit")
                         || command.equals("type")
-                        || command.equals("pwd")) {
+                        || command.equals("pwd")
+                        || command.equals("cd")) {
 
                     System.out.println(command + " is a shell builtin");
 
@@ -72,6 +96,7 @@ public class Main {
                 if (executable != null) {
 
                     Process process = new ProcessBuilder(parts)
+                            .directory(currentDirectory)
                             .redirectErrorStream(true)
                             .start();
 
