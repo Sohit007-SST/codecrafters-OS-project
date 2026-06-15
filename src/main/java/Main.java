@@ -2,85 +2,84 @@ import java.io.File;
 import java.util.Scanner;
 
 public class Main {
+
+    private static File findExecutable(String command) {
+        String path = System.getenv("PATH");
+        String[] directories = path.split(File.pathSeparator);
+
+        for (String dir : directories) {
+            File file = new File(dir, command);
+
+            if (file.exists() && file.isFile() && file.canExecute()) {
+                return file;
+            }
+        }
+
+        return null;
+    }
+
     public static void main(String[] args) throws Exception {
-        // TODO: Uncomment the code below to pass the first stage
-         Scanner scanner = new Scanner(System.in);
-        while(true){
+
+        Scanner scanner = new Scanner(System.in);
+
+        while (true) {
             System.out.print("$ ");
             String input = scanner.nextLine();
-            
 
-            if(input.equals("exit")){
+            if (input.equals("exit")) {
                 break;
             }
-            else if(input.startsWith("echo")){
+
+            else if (input.startsWith("echo ")) {
                 System.out.println(input.substring(5));
             }
-            
-            else if (input.startsWith("type")){
+
+            else if (input.startsWith("type ")) {
+
                 String command = input.substring(5);
-                
-                if (command.equals("echo") || command.equals("exit") || command.equals("type")){
+
+                if (command.equals("echo")
+                        || command.equals("exit")
+                        || command.equals("type")) {
+
                     System.out.println(command + " is a shell builtin");
-                }else  {
-                    
-                String path = System.getenv("PATH");
-                String[] directories = path.split(File.pathSeparator);
 
-                boolean found = false;
+                } else {
 
-                for(String dir : directories){
-                    File file = new File(dir, command);
+                    File executable = findExecutable(command);
 
-                    if(file.exists() && file.canExecute()){
-                        System.out.println((command + " is " + file.getAbsolutePath()));
-                        found = true;
-                        break;
+                    if (executable != null) {
+                        System.out.println(command + " is " +
+                                           executable.getAbsolutePath());
+                    } else {
+                        System.out.println(command + ": not found");
                     }
                 }
-
-                if(!found){
-                    System.out.println(command + ": not found");
-                }
-                }
             }
-            else{
-                System.out.println(input + ": command not found");String[] parts = input.split(" ");
-    String command = parts[0];
 
-    String path = System.getenv("PATH");
-    String[] directories = path.split(File.pathSeparator);
+            else {
 
-    File executable = null;
+                String[] parts = input.split(" ");
+                String command = parts[0];
 
-    for (String dir : directories) {
-        File file = new File(dir, command);
+                File executable = findExecutable(command);
 
-        if (file.exists() && file.canExecute()) {
-            executable = file;
-            break;
-        }
-    }
+                if (executable != null) {
 
-    if (executable == null) {
-        System.out.println(command + ": command not found");
-    } else {
+                    parts[0] = executable.getAbsolutePath();
 
-        ProcessBuilder pb = new ProcessBuilder(parts);
-        pb.environment().put("PATH", path);
+                    Process process =
+                            new ProcessBuilder(parts)
+                                    .redirectErrorStream(true)
+                                    .start();
 
-        Process process = pb.start();
+                    process.getInputStream().transferTo(System.out);
 
-        try (Scanner outputScanner =
-                     new Scanner(process.getInputStream())) {
+                    process.waitFor();
 
-            while (outputScanner.hasNextLine()) {
-                System.out.println(outputScanner.nextLine());
-            }
-        }
-
-        process.waitFor();
-    }
+                } else {
+                    System.out.println(command + ": command not found");
+                }
             }
         }
     }
