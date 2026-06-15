@@ -40,25 +40,26 @@ public class Main {
             }
             else if (input.startsWith("cd ")) {
 
-                 String path = input.substring(3).trim();
+                String path = input.substring(3).trim();
 
-                 File target;
+                File target;
 
-                 if (path.equals("~")) {
-                     target = new File(System.getProperty("user.home"));
-                 } else {
+               if (path.startsWith("~")) {
+                  path = System.getenv("HOME") + path.substring(1);
                  target = new File(path);
+               } else {
+                  target = new File(path);
 
-                 if (!target.isAbsolute()) {
-                         target = new File(currentDirectory, path);
+               if (!target.isAbsolute()) {
+                target = new File(currentDirectory, path);
                  }
-                 }
+                }
 
-                  if (target.exists() && target.isDirectory()) {
-                      currentDirectory = target.getCanonicalFile();
-                  } else {
-                    System.out.println("cd: " + path + ": No such file or directory");
-                     }
+                if (target.exists() && target.isDirectory()) {
+                    currentDirectory = target.getCanonicalFile();
+                } else {
+                System.out.println("cd: " + path + ": No such file or directory");
+                   }
                   }
 
             else if (input.startsWith("type ")) {
