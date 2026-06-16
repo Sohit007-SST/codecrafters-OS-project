@@ -23,13 +23,17 @@ public class Main {
 
         StringBuilder current = new StringBuilder();
         boolean inSingleQuotes = false;
+        boolean isDoubleQuotes = false;
 
         for(int i = 0 ; i< input.length() ; i++){
            char c = input.charAt(i);
-           if(c == '\''){
+           if(c == '\'' && !isDoubleQuotes){
             inSingleQuotes = !inSingleQuotes;
            }
-           else if (Character.isWhitespace(c) && !inSingleQuotes){
+           else if(c == '"' && !isDoubleQuotes){
+            isDoubleQuotes = !isDoubleQuotes;
+           }
+           else if (Character.isWhitespace(c) && !inSingleQuotes && isDoubleQuotes){
             if (current.length() > 0){
                 args.add(current.toString());
                 current.setLength(0);
