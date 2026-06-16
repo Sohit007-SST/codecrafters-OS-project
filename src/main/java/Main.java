@@ -105,6 +105,11 @@ public class Main {
             }
 
             else if (input.startsWith("echo ")) {
+
+               if (errorRedirectFile != null) {
+                new PrintWriter(errorRedirectFile).close();
+            }
+
                 String[] parts = parseCommand(input);
 
                 StringBuilder output = new StringBuilder();
@@ -125,6 +130,10 @@ public class Main {
             }
 
             else if (input.equals("pwd")) {
+
+                if(errorRedirectFile != null){
+                    new PrintWriter(errorRedirectFile).close();
+                }
 
                 String result = currentDirectory.getAbsolutePath();
 
@@ -162,6 +171,10 @@ public class Main {
             }
 
             else if (input.startsWith("type ")) {
+
+                if(errorRedirectFile != null){
+                    new PrintWriter(errorRedirectFile).close();
+                }
 
                 String command = input.substring(5);
 
