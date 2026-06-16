@@ -38,10 +38,10 @@ public class Main {
            else{
             current.append(c);
            }
-           if(current.length() > 0){
+        }
+         if(current.length() > 0){
             args.add(current.toString());
            }
-        }
         return args.toArray(new String[0]);
     }
 
