@@ -81,14 +81,24 @@ public class Main {
             String input = scanner.nextLine();
             String redirectFile = null;
 
+            String redirectFile = null;
+            String errorRedirectFile = null;
+
+            if (input.contains(" 2> ")) {
+               String[] temp = input.split(" 2> ", 2);
+               input = temp[0];
+               errorRedirectFile = temp[1];
+            }
+
             if (input.contains(" 1> ")) {
-                String[] temp = input.split(" 1> ", 2);
-                input = temp[0];
-                redirectFile = temp[1];
-            } else if (input.contains(" > ")) {
-                String[] temp = input.split(" > ", 2);
-                input = temp[0];
-                redirectFile = temp[1];
+             String[] temp = input.split(" 1> ", 2);
+               input = temp[0];
+               redirectFile = temp[1];
+            }
+            else if (input.contains(" > ")) {
+                 String[] temp = input.split(" > ", 2);
+                 input = temp[0];
+                 redirectFile = temp[1];
             }
 
             if (input.equals("exit")) {
@@ -209,24 +219,39 @@ public class Main {
 
                 if (executable != null) {
 
-                    ProcessBuilder pb = new ProcessBuilder(parts);
-                    pb.directory(currentDirectory);
+                   ProcessBuilder pb = new ProcessBuilder(parts);
+                   pb.directory(currentDirectory);
 
                     if (redirectFile != null) {
-                        pb.redirectOutput(new File(redirectFile));
+                      pb.redirectOutput(new File(redirectFile));
+                    }
+
+                    if (errorRedirectFile != null) {
+                      pb.redirectError(new File(errorRedirectFile));
                     }
 
                     Process process = pb.start();
 
                     if (redirectFile == null) {
-                        process.getInputStream().transferTo(System.out);
+                      process.getInputStream().transferTo(System.out);
                     }
 
+                 if (errorRedirectFile == null) {
                     process.getErrorStream().transferTo(System.err);
-                    process.waitFor();
+                 }
+
+                 process.waitFor();
 
                 } else {
-                    System.out.println(command + ": command not found");
+                   String error = command + ": command not found";
+
+                    if (errorRedirectFile != null) {
+                    try (PrintWriter pw = new PrintWriter(errorRedirectFile)) {
+                       pw.println(error);
+                    }
+                    } else {
+                    System.err.println(error);
+                     }
                 }
             }
         }
