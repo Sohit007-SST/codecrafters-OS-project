@@ -33,7 +33,7 @@ public class Main {
            else if(c == '"' && !isDoubleQuotes){
             isDoubleQuotes = !isDoubleQuotes;
            }
-           else if (Character.isWhitespace(c) && !inSingleQuotes && isDoubleQuotes){
+           else if (Character.isWhitespace(c) && !inSingleQuotes && !isDoubleQuotes){
             if (current.length() > 0){
                 args.add(current.toString());
                 current.setLength(0);
