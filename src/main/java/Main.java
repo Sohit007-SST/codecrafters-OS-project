@@ -18,57 +18,56 @@ public class Main {
         return null;
     }
 
-    private static String[] parseCommand(String input){
+    private static String[] parseCommand(String input) {
         List<String> args = new ArrayList<>();
 
         StringBuilder current = new StringBuilder();
         boolean inSingleQuotes = false;
         boolean inDoubleQuotes = false;
 
-        for(int i = 0 ; i< input.length() ; i++){
-           char c = input.charAt(i);
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
 
-           if(c == '\\' ){
-            if(i+1 < input.length()){
-            
-              char next = input.charAt(i+1);
-              if(inDoubleQuotes){
+            if (c == '\\') {
+                if (i + 1 < input.length()) {
+                    char next = input.charAt(i + 1);
 
-                if(next == '"' || next == '\\'){
-                    current.append(next);
-                    i++;
-                    continue;
+                    if (inDoubleQuotes) {
+                        if (next == '"' || next == '\\') {
+                            current.append(next);
+                            i++;
+                            continue;
+                        }
+                        current.append('\\');
+                        continue;
+                    }
+
+                    if (!inSingleQuotes) {
+                        current.append(next);
+                        i++;
+                        continue;
+                    }
                 }
-                current.append('\\');
-                continue;
-              }
-              if(!inSingleQuotes){
-                current.append(next);
-                i++;
-                continue;
-              }
             }
-           }
 
-           if(c == '\'' &&  !inDoubleQuotes){
-            inSingleQuotes = !inSingleQuotes;
-           }
-           else if(c == '"' && !inSingleQuotes){
-         inDoubleQuotes = !inDoubleQuotes;
-           }
-           else if (Character.isWhitespace(c) && !inSingleQuotes &&  !inDoubleQuotes){
-            if (current.length() > 0){
-                args.add(current.toString());
-                current.setLength(0);
+            if (c == '\'' && !inDoubleQuotes) {
+                inSingleQuotes = !inSingleQuotes;
+            } else if (c == '"' && !inSingleQuotes) {
+                inDoubleQuotes = !inDoubleQuotes;
+            } else if (Character.isWhitespace(c) && !inSingleQuotes && !inDoubleQuotes) {
+                if (current.length() > 0) {
+                    args.add(current.toString());
+                    current.setLength(0);
+                }
+            } else {
+                current.append(c);
             }
-           }
-           else{
-            current.append(c);
-           }
         }
-         if(current.length() > 0){
+
+        if (current.length() > 0) {
             args.add(current.toString());
-           }
+        }
+
         return args.toArray(new String[0]);
     }
 
@@ -82,14 +81,13 @@ public class Main {
             String input = scanner.nextLine();
             String redirectFile = null;
 
-            if(input.contains("1>")){
+            if (input.contains(" 1> ")) {
                 String[] temp = input.split(" 1> ", 2);
                 input = temp[0];
                 redirectFile = temp[1];
-            }
-            else if(input.contains(" > ")){
+            } else if (input.contains(" > ")) {
                 String[] temp = input.split(" > ", 2);
-                input= temp[0];
+                input = temp[0];
                 redirectFile = temp[1];
             }
 
@@ -98,61 +96,61 @@ public class Main {
             }
 
             else if (input.startsWith("echo ")) {
-               String[] parts = parseCommand(input);
+                String[] parts = parseCommand(input);
 
-               StringBuilder output = new StringBuilder();
-               for(int i = 1 ; i< parts.length ; i++){
-                if(i>1){
-                    output.append(" ");
+                StringBuilder output = new StringBuilder();
+                for (int i = 1; i < parts.length; i++) {
+                    if (i > 1) {
+                        output.append(" ");
+                    }
+                    output.append(parts[i]);
                 }
-                output.append(parts[i]);
-               }
-               if(redirectFile != null){
-                try (printWriter pw = new PrintWriter(redirectFile)){
-                    pw.println(output.toString());
-                }
-                else{
+
+                if (redirectFile != null) {
+                    try (PrintWriter pw = new PrintWriter(redirectFile)) {
+                        pw.println(output.toString());
+                    }
+                } else {
                     System.out.println(output.toString());
                 }
-               }
             }
 
-            else if (input.equals("pwd")){
-               
-              String result = currentDirectory.getAbsolutePath();
+            else if (input.equals("pwd")) {
 
-              if(redirectFile !=null){
-                try(printWriter pw = new PrintWriter(redirectFile)){
-                    pw.println(result);
+                String result = currentDirectory.getAbsolutePath();
+
+                if (redirectFile != null) {
+                    try (PrintWriter pw = new PrintWriter(redirectFile)) {
+                        pw.println(result);
+                    }
+                } else {
+                    System.out.println(result);
                 }
-              }else{
-                System.out.println(result);
-              }
-
             }
+
             else if (input.startsWith("cd ")) {
 
                 String path = input.substring(3).trim();
 
                 File target;
 
-               if (path.startsWith("~")) {
-                  path = System.getenv("HOME") + path.substring(1);
-                 target = new File(path);
-               } else {
-                  target = new File(path);
+                if (path.startsWith("~")) {
+                    path = System.getenv("HOME") + path.substring(1);
+                    target = new File(path);
+                } else {
+                    target = new File(path);
 
-               if (!target.isAbsolute()) {
-                target = new File(currentDirectory, path);
-                 }
+                    if (!target.isAbsolute()) {
+                        target = new File(currentDirectory, path);
+                    }
                 }
 
                 if (target.exists() && target.isDirectory()) {
                     currentDirectory = target.getCanonicalFile();
                 } else {
-                System.out.println("cd: " + path + ": No such file or directory");
-                   }
-                  }
+                    System.out.println("cd: " + path + ": No such file or directory");
+                }
+            }
 
             else if (input.startsWith("type ")) {
 
@@ -164,17 +162,40 @@ public class Main {
                         || command.equals("pwd")
                         || command.equals("cd")) {
 
-                    System.out.println(command + " is a shell builtin");
+                    String result = command + " is a shell builtin";
+
+                    if (redirectFile != null) {
+                        try (PrintWriter pw = new PrintWriter(redirectFile)) {
+                            pw.println(result);
+                        }
+                    } else {
+                        System.out.println(result);
+                    }
 
                 } else {
 
                     File executable = findExecutable(command);
 
                     if (executable != null) {
-                        System.out.println(command + " is " +
-                                executable.getAbsolutePath());
+                        String result = command + " is " + executable.getAbsolutePath();
+
+                        if (redirectFile != null) {
+                            try (PrintWriter pw = new PrintWriter(redirectFile)) {
+                                pw.println(result);
+                            }
+                        } else {
+                            System.out.println(result);
+                        }
                     } else {
-                        System.out.println(command + ": not found");
+                        String result = command + ": not found";
+
+                        if (redirectFile != null) {
+                            try (PrintWriter pw = new PrintWriter(redirectFile)) {
+                                pw.println(result);
+                            }
+                        } else {
+                            System.out.println(result);
+                        }
                     }
                 }
             }
@@ -188,18 +209,21 @@ public class Main {
 
                 if (executable != null) {
 
-                 processBuilder pb = new processBuilder(parts);
-                 pb.directory(currentDirectory);
-                 if(redirectFile != null){
-                    pb.redirectFileOutput(new File(redirectFile));
-                 }  
-                 Process process - pb.start();
+                    ProcessBuilder pb = new ProcessBuilder(parts);
+                    pb.directory(currentDirectory);
 
-                 if(redirectFile == null){
-                    process.getInputStream().transferTo(System.out);
-                 }
-                 process.getErrorStream().transferTo(System.err);
-                 process.waitFor();
+                    if (redirectFile != null) {
+                        pb.redirectOutput(new File(redirectFile));
+                    }
+
+                    Process process = pb.start();
+
+                    if (redirectFile == null) {
+                        process.getInputStream().transferTo(System.out);
+                    }
+
+                    process.getErrorStream().transferTo(System.err);
+                    process.waitFor();
 
                 } else {
                     System.out.println(command + ": command not found");
