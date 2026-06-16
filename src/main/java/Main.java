@@ -79,7 +79,6 @@ public class Main {
         while (true) {
             System.out.print("$ ");
             String input = scanner.nextLine();
-            String redirectFile = null;
 
             String redirectFile = null;
             String errorRedirectFile = null;
