@@ -27,13 +27,13 @@ public class Main {
 
         for(int i = 0 ; i< input.length() ; i++){
            char c = input.charAt(i);
-           if(c == '\'' &&  inDoubleQuotes){
+           if(c == '\'' &&  !inDoubleQuotes){
             inSingleQuotes = !inSingleQuotes;
            }
            else if(c == '"' && !inSingleQuotes){
          inDoubleQuotes = !inDoubleQuotes;
            }
-           else if (Character.isWhitespace(c) && !inSingleQuotes &&  inDoubleQuotes){
+           else if (Character.isWhitespace(c) && !inSingleQuotes &&  !inDoubleQuotes){
             if (current.length() > 0){
                 args.add(current.toString());
                 current.setLength(0);
