@@ -30,9 +30,16 @@ public class Main {
 
            if(c == '\\' && !inSingleQuotes && !inDoubleQuotes ){
             if(i+1 < input.length()){
-                current.append(input.charAt(i+1));
-                i++;
+            
+               char next = input.charAt(i+1);
+
+               if(next == '"' || next == '\\'){
+                 current.append(input.charAt(i+1));
+                  i++;
+                  continue;
+               }
             }
+            current.append(c);
             continue;
            }
 
