@@ -82,6 +82,18 @@ public class Main {
 
             String redirectFile = null;
             String errorRedirectFile = null;
+            String appendFile = null;
+
+            if(input.contains(" 1>> ")){
+                String[] temp = input.split(" 1>> ",2);
+                input = temp[0];
+                appendFile = temp[1];
+            }
+            else if (input.contains(" >> ")){
+                String[] temp = input.split(" >> ",2);
+                input = temp[0];
+                appendFile = temp[1];
+            }
 
             if (input.contains(" 2> ")) {
                String[] temp = input.split(" 2> ", 2);
@@ -121,8 +133,18 @@ public class Main {
                 }
 
                 if (redirectFile != null) {
-                    try (PrintWriter pw = new PrintWriter(redirectFile)) {
+                    if(appendFile != null){
+                       try (FileWriter fw = new FileWriter(appendFile , true);
+                         PrintWriter pw = new PrintWriter(fw) ){
+                            pw.println(output.toString());
+                         }
+                    }
+                    else if (redirectFile != null){
+                       try (PrintWriter pw = new PrintWriter(redirectFile)){
                         pw.println(output.toString());
+                       }
+                    } else {
+                        System.out.println(output.toString());
                     }
                 } else {
                     System.out.println(output.toString());
@@ -235,11 +257,14 @@ public class Main {
                    pb.directory(currentDirectory);
 
                     if (redirectFile != null) {
-                      pb.redirectOutput(new File(redirectFile));
-                    }
-
-                    if (errorRedirectFile != null) {
-                      pb.redirectError(new File(errorRedirectFile));
+                     if(appendFile != null){
+                        pb.redirectOutput(ProcessBuilder.Redirect.appendTo(
+                            new File(appendFile)
+                        ));
+                     }
+                     else if (redirectFile != null){
+                        pb.redirectOutput( new File(redirectFile));
+                     }
                     }
 
                     Process process = pb.start();
