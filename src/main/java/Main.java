@@ -34,7 +34,7 @@ public class Main {
                char next = input.charAt(i+1);
 
                if(next == '"' || next == '\\'){
-                 current.append(input.charAt(i+1));
+                 current.append(next);
                   i++;
                   continue;
                }
