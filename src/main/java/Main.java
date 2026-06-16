@@ -1,5 +1,5 @@
-import java.io.File;
-import java.util.Scanner;
+import java.io.*;
+import java.util.*;
 
 public class Main {
 
@@ -18,6 +18,33 @@ public class Main {
         return null;
     }
 
+    private static String[] parseCommand(String input){
+        List<String> args = new ArrayList<>();
+
+        StringBuilder current = new StringBuilder();
+        boolean inSingleQuotes = false;
+
+        for(int i = 0 ; i< input.length() ; i++){
+           char c = input.charAt(i);
+           if(c == '\''){
+            inSingleQuotes = !inSingleQuotes;
+           }
+           else if (Character.isWhitespace(c) && !inSingleQuotes){
+            if (current.length() > 0){
+                args.add(current.toString());
+                current.setLength(0);
+            }
+           }
+           else{
+            current.append(c);
+           }
+           if(current.length() > 0){
+            args.add(current.toString());
+           }
+        }
+        return args.toArray(new String[0]);
+    }
+
     public static void main(String[] args) throws Exception {
 
         Scanner scanner = new Scanner(System.in);
@@ -32,7 +59,15 @@ public class Main {
             }
 
             else if (input.startsWith("echo ")) {
-                System.out.println(input.substring(5));
+               String[] parts = parseCommand(input);
+
+               for(int i = 1 ; i< parts.length ; i++){
+                if(i>1){
+                    System.out.print(" ");
+                }
+                System.out.print(parts[i]);
+               }
+               System.out.println();
             }
 
             else if (input.equals("pwd")){
@@ -89,7 +124,7 @@ public class Main {
 
             else {
 
-                String[] parts = input.split(" ");
+                String[] parts = parseCommand(input);
                 String command = parts[0];
 
                 File executable = findExecutable(command);
