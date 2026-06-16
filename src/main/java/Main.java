@@ -80,6 +80,18 @@ public class Main {
         while (true) {
             System.out.print("$ ");
             String input = scanner.nextLine();
+            String redirectFile = null;
+
+            if(input.contains("1>")){
+                String[] temp = input.split(" 1> ", 2);
+                input = temp[0];
+                redirectFile = temp[1];
+            }
+            else if(input.contains(" > ")){
+                String[] temp = input.split(" > ", 2);
+                input= temp[0];
+                redirectFile = temp[1];
+            }
 
             if (input.equals("exit")) {
                 break;
@@ -88,17 +100,35 @@ public class Main {
             else if (input.startsWith("echo ")) {
                String[] parts = parseCommand(input);
 
+               StringBuilder output = new StringBuilder();
                for(int i = 1 ; i< parts.length ; i++){
                 if(i>1){
-                    System.out.print(" ");
+                    output.append(" ");
                 }
-                System.out.print(parts[i]);
+                output.append(parts[i]);
                }
-               System.out.println();
+               if(redirectFile != null){
+                try (printWriter pw = new PrintWriter(redirectFile)){
+                    pw.println(output.toString());
+                }
+                else{
+                    System.out.println(output.toString());
+                }
+               }
             }
 
             else if (input.equals("pwd")){
-                System.out.println(currentDirectory.getAbsolutePath());
+               
+              String result = currentDirectory.getAbsolutePath();
+
+              if(redirectFile !=null){
+                try(printWriter pw = new PrintWriter(redirectFile)){
+                    pw.println(result);
+                }
+              }else{
+                System.out.println(result);
+              }
+
             }
             else if (input.startsWith("cd ")) {
 
@@ -158,13 +188,18 @@ public class Main {
 
                 if (executable != null) {
 
-                    Process process = new ProcessBuilder(parts)
-                            .directory(currentDirectory)
-                            .redirectErrorStream(true)
-                            .start();
+                 processBuilder pb = new processBuilder(parts);
+                 pb.directory(currentDirectory);
+                 if(redirectFile != null){
+                    pb.redirectFileOutput(new File(redirectFile));
+                 }  
+                 Process process - pb.start();
 
+                 if(redirectFile == null){
                     process.getInputStream().transferTo(System.out);
-                    process.waitFor();
+                 }
+                 process.getErrorStream().transferTo(System.err);
+                 process.waitFor();
 
                 } else {
                     System.out.println(command + ": command not found");
