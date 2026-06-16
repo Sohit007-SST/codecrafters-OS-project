@@ -28,19 +28,26 @@ public class Main {
         for(int i = 0 ; i< input.length() ; i++){
            char c = input.charAt(i);
 
-           if(c == '\\' && !inDoubleQuotes ){
+           if(c == '\\' ){
             if(i+1 < input.length()){
             
-               char next = input.charAt(i+1);
+              char next = input.charAt(i+1);
+              if(inDoubleQuotes){
 
-               if(next == '"' || next == '\\'){
-                 current.append(next);
-                  i++;
-                  continue;
-               }
+                if(next == '"' || next == '\\'){
+                    current.append(next);
+                    i++;
+                    continue;
+                }
+                current.append('\\');
+                continue;
+              }
+              if(!inSingleQuotes){
+                current.append(next);
+                i++;
+                continue;
+              }
             }
-            current.append(c);
-            continue;
            }
 
            if(c == '\'' &&  !inDoubleQuotes){
