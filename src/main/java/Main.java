@@ -112,7 +112,7 @@ public class Main {
                  redirectFile = temp[1];
             }
 
-            if (input.equals("exit")) {
+            if (input.equals("exit")  || input.equals("exit 0")) {
                 break;
             }
 
@@ -132,26 +132,24 @@ public class Main {
                     output.append(parts[i]);
                 }
 
-                if (redirectFile != null) {
-                    if(appendFile != null){
-                       try (FileWriter fw = new FileWriter(appendFile , true);
-                         PrintWriter pw = new PrintWriter(fw) ){
-                            pw.println(output.toString());
-                         }
-                    }
-                    else if (redirectFile != null){
-                       try (PrintWriter pw = new PrintWriter(redirectFile)){
+               if (appendFile != null){
+
+                try (FileWriter fw = new FileWriter(appendFile, true);
+                      PrintWriter pw = new PrintWriter(fw)){
                         pw.println(output.toString());
-                       }
-                    } else {
-                        System.out.println(output.toString());
-                    }
-                } else {
-                    System.out.println(output.toString());
-                }
+                      }
+               }
+               else if (redirectFile != null){
+                 try (PrintWriter pw = new PrintWriter(redirectFile) ){
+                    pw.println(output.toString());
+                 }
+               }
+               else{
+                System.out.println(output.toString());
+               }
             }
 
-            else if (input.equals("pwd")) {
+            else if(input.equals("pwd")){
 
                 if(errorRedirectFile != null){
                     new PrintWriter(errorRedirectFile).close();
@@ -159,11 +157,18 @@ public class Main {
 
                 String result = currentDirectory.getAbsolutePath();
 
-                if (redirectFile != null) {
-                    try (PrintWriter pw = new PrintWriter(redirectFile)) {
+                if (appendFile != null){
+                    try (FileWriter fw = new FileWriter(appendFile , true);
+                PrintWriter pw = new PrintWriter(fw)){
+                    pw.println(result);
+                }
+                }
+                else if (redirectFile != null){
+                    try (PrintWriter pw = new PrintWriter(redirectFile)){
                         pw.println(result);
                     }
-                } else {
+                }
+                else {
                     System.out.println(result);
                 }
             }
@@ -193,10 +198,8 @@ public class Main {
             }
 
             else if (input.startsWith("type ")) {
+             
 
-                if(errorRedirectFile != null){
-                    new PrintWriter(errorRedirectFile).close();
-                }
 
                 String command = input.substring(5);
 
@@ -256,15 +259,23 @@ public class Main {
                    ProcessBuilder pb = new ProcessBuilder(parts);
                    pb.directory(currentDirectory);
 
-                    if (redirectFile != null) {
-                     if(appendFile != null){
-                        pb.redirectOutput(ProcessBuilder.Redirect.appendTo(
-                            new File(appendFile)
-                        ));
-                     }
-                     else if (redirectFile != null){
-                        pb.redirectOutput( new File(redirectFile));
-                     }
+                    if (appendFile != null){
+
+                        pb.redirectOutput(
+                            ProcessBuilder.Redirect.appendTo(
+                                new File(appendFile)
+                            )
+                        );
+                    }
+                    else if ( redirectFile != null){
+
+                        pb.redirectOutput(
+                        new File(redirectFile)
+                        );
+                    }
+
+                    if(errorRedirectFile != null){
+                        pb.redirectError(new File(errorRedirectFile));
                     }
 
                     Process process = pb.start();
