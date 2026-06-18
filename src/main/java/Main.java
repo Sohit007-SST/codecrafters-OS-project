@@ -80,6 +80,60 @@ public class Main {
         }
     }
 
+    private static void reapJobs(List<Job> jobs) {
+        List<Job> doneJobs = new ArrayList<>();
+
+        for (Job job : jobs) {
+            if (!job.process.isAlive()) {
+                doneJobs.add(job);
+            }
+        }
+
+        List<Job> allVisible = new ArrayList<>(jobs);
+
+        for (Job doneJob : doneJobs) {
+            int i = allVisible.indexOf(doneJob);
+            char marker = ' ';
+            if (i == allVisible.size() - 1) {
+                marker = '+';
+            } else if (i == allVisible.size() - 2) {
+                marker = '-';
+            }
+            System.out.printf("[%d]%c  %-24s%s%n", doneJob.id, marker, "Done", doneJob.command);
+        }
+
+        jobs.removeAll(doneJobs);
+    }
+
+    private static void listJobs(List<Job> jobs) {
+        List<Job> doneJobs = new ArrayList<>();
+
+        for (Job job : jobs) {
+            if (!job.process.isAlive()) {
+                doneJobs.add(job);
+            }
+        }
+
+        for (int i = 0; i < jobs.size(); i++) {
+            Job job = jobs.get(i);
+            char marker = ' ';
+            if (i == jobs.size() - 1) {
+                marker = '+';
+            } else if (i == jobs.size() - 2) {
+                marker = '-';
+            }
+
+            String status = job.process.isAlive() ? "Running" : "Done";
+            String cmd = job.process.isAlive()
+                ? job.command + " &"
+                : job.command;
+
+            System.out.printf("[%d]%c  %-24s%s%n", job.id, marker, status, cmd);
+        }
+
+        jobs.removeAll(doneJobs);
+    }
+
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
         File currentDirectory = new File(System.getProperty("user.dir"));
@@ -87,6 +141,8 @@ public class Main {
         int jobCounter = 0;
 
         while (true) {
+            Thread.sleep(100);
+            reapJobs(jobs);
             System.out.print("$ ");
             String input = scanner.nextLine();
 
@@ -246,41 +302,8 @@ public class Main {
                 }
 
             } else if (input.equals("jobs")) {
-
-                // List<Job> activeJobs = new ArrayList<>();
                 Thread.sleep(100);
-
-                List<Job> doneJobs = new ArrayList<>();
-
-                for (Job job : jobs) {
-                    if (!job.process.isAlive()) {
-                        doneJobs.add(job);
-                    }
-                }
-
-                for (int i = 0; i < jobs.size(); i++) {
-                    Job job = jobs.get(i);
-                    char marker = ' ';
-                    if (i == jobs.size() - 1) {
-                        marker = '+';
-                    } else if (i == jobs.size() - 2) {
-                        marker = '-';
-                    }
-
-                    String status = job.process.isAlive() ? "Running" : "Done";
-                    String cmd = job.process.isAlive()
-                      ? job.command + " &"
-                      : job.command;
-
-                    System.out.printf("[%d]%c  %-24s%s%n", job.id, marker, status, cmd);
-                }
-
-                // for (int i = 0; i < doneJobs.size(); i++) {
-                //     Job job = doneJobs.get(i);
-                //     System.out.printf("[%d]+  %-24s%s%n", job.id, "Done", job.command);
-                // }
-
-                jobs.removeAll(doneJobs);
+                listJobs(jobs);
 
             } else {
                 String[] parts = parseCommand(input);
