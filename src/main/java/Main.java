@@ -111,8 +111,9 @@ public class Main {
 
             if (input.equals("exit") || input.equals("exit 0")) {
                 break;
+
             } else if (input.startsWith("echo ")) {
-                if(errorRedirectFile != null){
+                if (errorRedirectFile != null) {
                     new PrintWriter(errorRedirectFile).close();
                 }
                 if (errorAppendFile != null) {
@@ -138,6 +139,7 @@ public class Main {
                 } else {
                     System.out.println(output.toString());
                 }
+
             } else if (input.equals("pwd")) {
                 if (errorRedirectFile != null) {
                     new PrintWriter(errorRedirectFile).close();
@@ -160,6 +162,7 @@ public class Main {
                 } else {
                     System.out.println(result);
                 }
+
             } else if (input.startsWith("cd ")) {
                 String path = input.substring(3).trim();
                 File target;
@@ -179,6 +182,7 @@ public class Main {
                 } else {
                     System.out.println("cd: " + path + ": No such file or directory");
                 }
+
             } else if (input.startsWith("type ")) {
                 String command = input.substring(5);
 
@@ -189,9 +193,11 @@ public class Main {
                     new FileWriter(errorAppendFile, true).close();
                 }
 
+              
                 if (command.equals("echo") || command.equals("exit")
                         || command.equals("type") || command.equals("pwd")
-                        || command.equals("cd")) {
+                        || command.equals("cd") || command.equals("jobs")) {
+
                     String result = command + " is a shell builtin";
                     if (redirectFile != null) {
                         try (PrintWriter pw = new PrintWriter(redirectFile)) {
@@ -200,6 +206,7 @@ public class Main {
                     } else {
                         System.out.println(result);
                     }
+
                 } else {
                     File executable = findExecutable(command);
                     if (executable != null) {
@@ -222,6 +229,11 @@ public class Main {
                         }
                     }
                 }
+
+        
+            } else if (input.equals("jobs")) {
+                
+
             } else {
                 String[] parts = parseCommand(input);
                 String command = parts[0];
@@ -253,6 +265,7 @@ public class Main {
                     }
 
                     process.waitFor();
+
                 } else {
                     String error = command + ": command not found";
 
