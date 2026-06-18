@@ -1,7 +1,6 @@
 import java.io.*;
 import java.util.*;
 
-import javax.print.attribute.standard.JobName;
 
 public class Main {
 
@@ -249,17 +248,34 @@ public class Main {
 
             } else if (input.equals("jobs")) {
 
+                List<Job> runningJobs = new ArrayList<>();
+
                 for(Job job : jobs){
 
                     if (job.process.isAlive()){
-
-                        System.out.printf(
-                            "[%d]+ %-24s%s%n",
-                             job.id,
-                            "Running",
-                             job.command
-                        );
+                        runningJobs.add(job);
                     }
+                }
+
+                for(int i = 0 ; i< runningJobs.size() ; i++){
+
+                    Job job = runningJobs.get(i);
+
+                    char marker = ' ';
+
+                    if(i == runningJobs.size()-1){
+                        marker = '+';
+                    }else if (i == runningJobs.size() - 2){
+                        marker = '-';
+                    }
+
+                    System.out.printf(
+                      "[%d]%c  %-24s%s%n",
+                      job.id,
+                      marker,
+                      "Running",
+                      job.command
+                    );
                 }
 
             } else {
@@ -278,7 +294,7 @@ public class Main {
                     pb.directory(currentDirectory);
 
                     if (isBackground) {
-                        pb.inheritIO();
+                        pb.inheritID();
                         Process process = pb.start();
                         jobCounter++;
                         long pid = process.pid();
@@ -287,7 +303,7 @@ public class Main {
                             new Job(
                                 jobCounter,
                                 pid,
-                                input,
+                                String.join(" ",parts),
                                 process
                             )
                         );
@@ -339,4 +355,4 @@ public class Main {
 
         scanner.close();
     }
-}
+}pb.start
