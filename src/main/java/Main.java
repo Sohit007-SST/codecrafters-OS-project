@@ -248,6 +248,8 @@ public class Main {
             } else if (input.equals("jobs")) {
 
                 // List<Job> activeJobs = new ArrayList<>();
+                Thread.sleep(100);
+                
                 List<Job> doneJobs = new ArrayList<>();
 
                 for (Job job : jobs) {
