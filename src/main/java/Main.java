@@ -69,6 +69,7 @@ public class Main {
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
         File currentDirectory = new File(System.getProperty("user.dir"));
+        int jobCounter = 0;
 
         while (true) {
             System.out.print("$ ");
@@ -193,7 +194,6 @@ public class Main {
                     new FileWriter(errorAppendFile, true).close();
                 }
 
-              
                 if (command.equals("echo") || command.equals("exit")
                         || command.equals("type") || command.equals("pwd")
                         || command.equals("cd") || command.equals("jobs")) {
@@ -230,12 +230,16 @@ public class Main {
                     }
                 }
 
-        
             } else if (input.equals("jobs")) {
-                
 
             } else {
                 String[] parts = parseCommand(input);
+
+                boolean isBackground = parts.length > 0 && parts[parts.length - 1].equals("&");
+                if (isBackground) {
+                    parts = Arrays.copyOf(parts, parts.length - 1);
+                }
+
                 String command = parts[0];
                 File executable = findExecutable(command);
 
@@ -243,28 +247,37 @@ public class Main {
                     ProcessBuilder pb = new ProcessBuilder(parts);
                     pb.directory(currentDirectory);
 
-                    if (appendFile != null) {
-                        pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(appendFile)));
-                    } else if (redirectFile != null) {
-                        pb.redirectOutput(new File(redirectFile));
-                    }
+                    if (isBackground) {
+                        pb.redirectOutput(ProcessBuilder.Redirect.DISCARD);
+                        pb.redirectError(ProcessBuilder.Redirect.DISCARD);
+                        Process process = pb.start();
+                        jobCounter++;
+                        long pid = process.pid();
+                        System.out.println("[" + jobCounter + "] " + pid);
+                    } else {
+                        if (appendFile != null) {
+                            pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(appendFile)));
+                        } else if (redirectFile != null) {
+                            pb.redirectOutput(new File(redirectFile));
+                        }
 
-                    if (errorRedirectFile != null) {
-                        pb.redirectError(new File(errorRedirectFile));
-                    } else if (errorAppendFile != null) {
-                        pb.redirectError(ProcessBuilder.Redirect.appendTo(new File(errorAppendFile)));
-                    }
+                        if (errorRedirectFile != null) {
+                            pb.redirectError(new File(errorRedirectFile));
+                        } else if (errorAppendFile != null) {
+                            pb.redirectError(ProcessBuilder.Redirect.appendTo(new File(errorAppendFile)));
+                        }
 
-                    Process process = pb.start();
+                        Process process = pb.start();
 
-                    if (redirectFile == null && appendFile == null) {
-                        process.getInputStream().transferTo(System.out);
-                    }
-                    if (errorRedirectFile == null && errorAppendFile == null) {
-                        process.getErrorStream().transferTo(System.err);
-                    }
+                        if (redirectFile == null && appendFile == null) {
+                            process.getInputStream().transferTo(System.out);
+                        }
+                        if (errorRedirectFile == null && errorAppendFile == null) {
+                            process.getErrorStream().transferTo(System.err);
+                        }
 
-                    process.waitFor();
+                        process.waitFor();
+                    }
 
                 } else {
                     String error = command + ": command not found";
