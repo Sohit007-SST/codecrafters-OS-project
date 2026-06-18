@@ -1,7 +1,6 @@
 import java.io.*;
 import java.util.*;
 
-
 public class Main {
 
     private static File findExecutable(String command) {
@@ -67,13 +66,13 @@ public class Main {
         return args.toArray(new String[0]);
     }
 
-    static class Job{
+    static class Job {
         int id;
         long pid;
         String command;
         Process process;
 
-        Job(int id , long pid , String command , Process process){
+        Job(int id, long pid, String command, Process process) {
             this.id = id;
             this.pid = pid;
             this.command = command;
@@ -251,50 +250,30 @@ public class Main {
                 List<Job> activeJobs = new ArrayList<>();
                 List<Job> doneJobs = new ArrayList<>();
 
-                for(Job job : jobs){
-
-                    if (job.process.isAlive()){
-                       activeJobs.add(job);
-                    }else{
+                for (Job job : jobs) {
+                    if (job.process.isAlive()) {
+                        activeJobs.add(job);
+                    } else {
                         doneJobs.add(job);
                     }
                 }
 
-                for(int i = 0 ; i< runningJobs.size() ; i++){
-
-                    Job job = runningJobs.get(i);
-
+                for (int i = 0; i < activeJobs.size(); i++) {
+                    Job job = activeJobs.get(i);
                     char marker = ' ';
-
-                    if(i == runningJobs.size()-1){
+                    if (i == activeJobs.size() - 1) {
                         marker = '+';
-                    }else if (i == runningJobs.size() - 2){
+                    } else if (i == activeJobs.size() - 2) {
                         marker = '-';
                     }
-
-                    System.out.printf(
-                      "[%d]%c  %-24s%s%n",
-                      job.id,
-                      marker,
-                      "Running",
-                      job.command
-                    );
+                    System.out.printf("[%d]%c  %-24s%s%n", job.id, marker, "Running", job.command);
                 }
 
-                for(int i = 0 ; i< doneJobs.size() ; i++){
-
-                    Job jobs = doneJobs.get(i);
-
-                    char marker = '+';
-
-                    System.out.printf(
-                        "[%d]%c  %-24s%s%s%n",
-                        job.id,
-                        marker,
-                        "Done",
-                        job.command.replaceAll("\\s*&\\s*$","")
-                    );
+                for (int i = 0; i < doneJobs.size(); i++) {
+                    Job job = doneJobs.get(i);
+                    System.out.printf("[%d]+  %-24s%s%n", job.id, "Done", job.command);
                 }
+
                 jobs.removeAll(doneJobs);
 
             } else {
@@ -313,20 +292,12 @@ public class Main {
                     pb.directory(currentDirectory);
 
                     if (isBackground) {
-                        pb.inheritIO();
+                        pb.redirectOutput(ProcessBuilder.Redirect.DISCARD);
+                        pb.redirectError(ProcessBuilder.Redirect.DISCARD);
                         Process process = pb.start();
                         jobCounter++;
                         long pid = process.pid();
-
-                        jobs.add(
-                            new Job(
-                                jobCounter,
-                                pid,
-                                String.join(" ",parts),
-                                process
-                            )
-                        );
-
+                        jobs.add(new Job(jobCounter, pid, String.join(" ", parts), process));
                         System.out.println("[" + jobCounter + "] " + pid);
                     } else {
                         if (appendFile != null) {
