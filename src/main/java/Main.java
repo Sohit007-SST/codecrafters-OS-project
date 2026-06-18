@@ -68,13 +68,13 @@ public class Main {
         return args.toArray(new String[0]);
     }
 
-    static class job{
+    static class Job{
         int id;
         long pid;
         String command;
         Process process;
 
-        job(int id , long pid , String command , Process process){
+        Job(int id , long pid , String command , Process process){
             this.id = id;
             this.pid = pid;
             this.command = command;
