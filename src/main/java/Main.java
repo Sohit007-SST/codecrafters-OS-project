@@ -292,8 +292,8 @@ public class Main {
                     pb.directory(currentDirectory);
 
                     if (isBackground) {
-                        pb.redirectOutput(ProcessBuilder.Redirect.DISCARD);
-                        pb.redirectError(ProcessBuilder.Redirect.DISCARD);
+                        pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+                        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                         Process process = pb.start();
                         jobCounter++;
                         long pid = process.pid();
