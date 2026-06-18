@@ -247,25 +247,29 @@ public class Main {
 
             } else if (input.equals("jobs")) {
 
-                List<Job> activeJobs = new ArrayList<>();
+                // List<Job> activeJobs = new ArrayList<>();
                 List<Job> doneJobs = new ArrayList<>();
 
                 for (Job job : jobs) {
-                    if (job.process.isAlive()) {
-                        activeJobs.add(job);
-                    } else {
+                    if (!job.process.isAlive()) {
                         doneJobs.add(job);
                     }
                 }
 
-                for (int i = 0; i < activeJobs.size(); i++) {
-                    Job job = activeJobs.get(i);
+                for (int i = 0; i < jobs.size(); i++) {
+                    Job job = jobs.get(i);
                     char marker = ' ';
-                    if (i == activeJobs.size() - 1) {
+                    if (i == jobs.size() - 1) {
                         marker = '+';
-                    } else if (i == activeJobs.size() - 2) {
+                    } else if (i == jobs.size() - 2) {
                         marker = '-';
                     }
+
+                    String status = job.process.isAlive() ? "Running" : "Done";
+                    String cmd = job.process.isAlive()
+                      ? job.command + " & "
+                      : job.command;
+
                     System.out.printf("[%d]%c  %-24s%s%n", job.id, marker, "Running", job.command);
                 }
 
