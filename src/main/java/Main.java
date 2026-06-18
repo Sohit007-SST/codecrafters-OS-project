@@ -1,6 +1,8 @@
 import java.io.*;
 import java.util.*;
 
+import javax.print.attribute.standard.JobName;
+
 public class Main {
 
     private static File findExecutable(String command) {
@@ -66,9 +68,24 @@ public class Main {
         return args.toArray(new String[0]);
     }
 
+    static class job{
+        int id;
+        long pid;
+        String command;
+        Process process;
+
+        job(int id , long pid , String command , Process process){
+            this.id = id;
+            this.pid = pid;
+            this.command = command;
+            this.process = process;
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
         File currentDirectory = new File(System.getProperty("user.dir"));
+        List<Job> jobs = new ArrayList<>();
         int jobCounter = 0;
 
         while (true) {
@@ -232,6 +249,19 @@ public class Main {
 
             } else if (input.equals("jobs")) {
 
+                for(Job job : jobs){
+
+                    if (job.process.islive()){
+
+                        System.out.printf(
+                            "[%d]+ %-24s%s%n",
+                             job.id,
+                            "Running",
+                             job.command
+                        );
+                    }
+                }
+
             } else {
                 String[] parts = parseCommand(input);
 
@@ -252,6 +282,16 @@ public class Main {
                         Process process = pb.start();
                         jobCounter++;
                         long pid = process.pid();
+
+                        jobs.add(
+                            new Job(
+                                jobCounter,
+                                pid,
+                                input,
+                                process
+                            )
+                        );
+
                         System.out.println("[" + jobCounter + "] " + pid);
                     } else {
                         if (appendFile != null) {
@@ -299,4 +339,4 @@ public class Main {
 
         scanner.close();
     }
-}
+}jobs
