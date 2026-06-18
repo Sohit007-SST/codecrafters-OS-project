@@ -112,6 +112,9 @@ public class Main {
             if (input.equals("exit") || input.equals("exit 0")) {
                 break;
             } else if (input.startsWith("echo ")) {
+                if(errorRedirectFile != null){
+                    new PrintWriter(errorRedirectFile).close();
+                }
                 if (errorAppendFile != null) {
                     new FileWriter(errorAppendFile, true).close();
                 }
