@@ -248,8 +248,7 @@ public class Main {
                     pb.directory(currentDirectory);
 
                     if (isBackground) {
-                        pb.redirectOutput(ProcessBuilder.Redirect.DISCARD);
-                        pb.redirectError(ProcessBuilder.Redirect.DISCARD);
+                        pb.inheritIO();
                         Process process = pb.start();
                         jobCounter++;
                         long pid = process.pid();
@@ -300,4 +299,4 @@ public class Main {
 
         scanner.close();
     }
-}
+}jobCounter
