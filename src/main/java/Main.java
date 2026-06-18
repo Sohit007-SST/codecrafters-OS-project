@@ -249,7 +249,7 @@ public class Main {
 
                 // List<Job> activeJobs = new ArrayList<>();
                 Thread.sleep(100);
-                
+
                 List<Job> doneJobs = new ArrayList<>();
 
                 for (Job job : jobs) {
@@ -269,16 +269,16 @@ public class Main {
 
                     String status = job.process.isAlive() ? "Running" : "Done";
                     String cmd = job.process.isAlive()
-                      ? job.command + " & "
+                      ? job.command + " &"
                       : job.command;
 
-                    System.out.printf("[%d]%c  %-24s%s%n", job.id, marker, "Running", job.command);
+                    System.out.printf("[%d]%c  %-24s%s%n", job.id, marker, status, cmd);
                 }
 
-                for (int i = 0; i < doneJobs.size(); i++) {
-                    Job job = doneJobs.get(i);
-                    System.out.printf("[%d]+  %-24s%s%n", job.id, "Done", job.command);
-                }
+                // for (int i = 0; i < doneJobs.size(); i++) {
+                //     Job job = doneJobs.get(i);
+                //     System.out.printf("[%d]+  %-24s%s%n", job.id, "Done", job.command);
+                // }
 
                 jobs.removeAll(doneJobs);
 
