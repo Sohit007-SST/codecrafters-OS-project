@@ -83,8 +83,15 @@ public class Main {
             String redirectFile = null;
             String errorRedirectFile = null;
             String appendFile = null;
+            String errorAppendFile = null;
 
-            if(input.contains(" 1>> ")){
+            if(input.contains(" 2>> ")){
+               String[] temp = input.split(" 2>> ", 2);
+               input = temp[0];
+               errorAppendFile = temp[1];
+            }
+
+            else if(input.contains(" 1>> ")){
                 String[] temp = input.split(" 1>> ",2);
                 input = temp[0];
                 appendFile = temp[1];
@@ -118,9 +125,10 @@ public class Main {
 
             else if (input.startsWith("echo ")) {
 
-               if (errorRedirectFile != null) {
-                new PrintWriter(errorRedirectFile).close();
-            }
+              
+               if(errorAppendFile != null){
+                new FileWriter(errorAppendFile,true).close();
+               }
 
                 String[] parts = parseCommand(input);
 
@@ -153,6 +161,10 @@ public class Main {
 
                 if(errorRedirectFile != null){
                     new PrintWriter(errorRedirectFile).close();
+                }
+
+                if(errorAppendFile != null){
+                    new FileWriter(errorAppendFile,true).close();
                 }
 
                 String result = currentDirectory.getAbsolutePath();
@@ -203,6 +215,14 @@ public class Main {
 
                 String command = input.substring(5);
 
+                if (errorRedirectFile != null) {
+                    new PrintWriter(errorRedirectFile).close();
+                }
+
+                if (errorAppendFile != null) {
+                   new FileWriter(errorAppendFile, true).close();
+                }
+
                 if (command.equals("echo")
                         || command.equals("exit")
                         || command.equals("type")
@@ -210,6 +230,7 @@ public class Main {
                         || command.equals("cd")) {
 
                     String result = command + " is a shell builtin";
+            
 
                     if (redirectFile != null) {
                         try (PrintWriter pw = new PrintWriter(redirectFile)) {
@@ -280,11 +301,11 @@ public class Main {
 
                     Process process = pb.start();
 
-                    if (redirectFile == null) {
+                    if (redirectFile == null && appendFile == null) {
                       process.getInputStream().transferTo(System.out);
                     }
 
-                 if (errorRedirectFile == null) {
+                 if (errorRedirectFile == null && errorAppendFile == null) {
                     process.getErrorStream().transferTo(System.err);
                  }
 
@@ -293,13 +314,25 @@ public class Main {
                 } else {
                    String error = command + ": command not found";
 
-                    if (errorRedirectFile != null) {
-                    try (PrintWriter pw = new PrintWriter(errorRedirectFile)) {
-                       pw.println(error);
+                    if (errorAppendFile != null) {
+
+                     try (
+                          FileWriter fw = new FileWriter(errorAppendFile, true);
+                          PrintWriter pw = new PrintWriter(fw)
+                        ) {
+                          pw.println(error);
+                        }
+
+                    }        
+                     else if (errorRedirectFile != null) {
+
+                     try (PrintWriter pw = new PrintWriter(errorRedirectFile)) {
+                     pw.println(error);
+                      }
                     }
-                    } else {
-                    System.err.println(error);
-                     }
+                    else {
+                         System.err.println(error);
+                    }
                 }
             }
         }
