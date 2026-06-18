@@ -251,7 +251,7 @@ public class Main {
 
                 for(Job job : jobs){
 
-                    if (job.process.islive()){
+                    if (job.process.isAlive()){
 
                         System.out.printf(
                             "[%d]+ %-24s%s%n",
