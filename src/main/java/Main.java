@@ -9,18 +9,15 @@ public class Main {
 
         for (String dir : directories) {
             File file = new File(dir, command);
-
             if (file.exists() && file.isFile() && file.canExecute()) {
                 return file;
             }
         }
-
         return null;
     }
 
     private static String[] parseCommand(String input) {
         List<String> args = new ArrayList<>();
-
         StringBuilder current = new StringBuilder();
         boolean inSingleQuotes = false;
         boolean inDoubleQuotes = false;
@@ -31,7 +28,6 @@ public class Main {
             if (c == '\\') {
                 if (i + 1 < input.length()) {
                     char next = input.charAt(i + 1);
-
                     if (inDoubleQuotes) {
                         if (next == '"' || next == '\\') {
                             current.append(next);
@@ -41,7 +37,6 @@ public class Main {
                         current.append('\\');
                         continue;
                     }
-
                     if (!inSingleQuotes) {
                         current.append(next);
                         i++;
@@ -72,7 +67,6 @@ public class Main {
     }
 
     public static void main(String[] args) throws Exception {
-
         Scanner scanner = new Scanner(System.in);
         File currentDirectory = new File(System.getProperty("user.dir"));
 
@@ -85,110 +79,86 @@ public class Main {
             String appendFile = null;
             String errorAppendFile = null;
 
-            if(input.contains(" 2>> ")){
-               String[] temp = input.split(" 2>> ", 2);
-               input = temp[0];
-               errorAppendFile = temp[1];
-            }
-
-            else if(input.contains(" 1>> ")){
-                String[] temp = input.split(" 1>> ",2);
+            if (input.contains(" 2>> ")) {
+                String[] temp = input.split(" 2>> ", 2);
+                input = temp[0];
+                errorAppendFile = temp[1];
+            } else if (input.contains(" 1>> ")) {
+                String[] temp = input.split(" 1>> ", 2);
                 input = temp[0];
                 appendFile = temp[1];
-            }
-            else if (input.contains(" >> ")){
-                String[] temp = input.split(" >> ",2);
+            } else if (input.contains(" >> ")) {
+                String[] temp = input.split(" >> ", 2);
                 input = temp[0];
                 appendFile = temp[1];
             }
 
             if (input.contains(" 2> ")) {
-               String[] temp = input.split(" 2> ", 2);
-               input = temp[0];
-               errorRedirectFile = temp[1];
+                String[] temp = input.split(" 2> ", 2);
+                input = temp[0];
+                errorRedirectFile = temp[1];
             }
 
             if (input.contains(" 1> ")) {
-             String[] temp = input.split(" 1> ", 2);
-               input = temp[0];
-               redirectFile = temp[1];
-            }
-            else if (input.contains(" > ")) {
-                 String[] temp = input.split(" > ", 2);
-                 input = temp[0];
-                 redirectFile = temp[1];
+                String[] temp = input.split(" 1> ", 2);
+                input = temp[0];
+                redirectFile = temp[1];
+            } else if (input.contains(" > ")) {
+                String[] temp = input.split(" > ", 2);
+                input = temp[0];
+                redirectFile = temp[1];
             }
 
-            if (input.equals("exit")  || input.equals("exit 0")) {
+            if (input.equals("exit") || input.equals("exit 0")) {
                 break;
-            }
-
-            else if (input.startsWith("echo ")) {
-
-              
-               if(errorAppendFile != null){
-                new FileWriter(errorAppendFile,true).close();
-               }
+            } else if (input.startsWith("echo ")) {
+                if (errorAppendFile != null) {
+                    new FileWriter(errorAppendFile, true).close();
+                }
 
                 String[] parts = parseCommand(input);
-
                 StringBuilder output = new StringBuilder();
                 for (int i = 1; i < parts.length; i++) {
-                    if (i > 1) {
-                        output.append(" ");
-                    }
+                    if (i > 1) output.append(" ");
                     output.append(parts[i]);
                 }
 
-               if (appendFile != null){
-
-                try (FileWriter fw = new FileWriter(appendFile, true);
-                      PrintWriter pw = new PrintWriter(fw)){
+                if (appendFile != null) {
+                    try (FileWriter fw = new FileWriter(appendFile, true);
+                         PrintWriter pw = new PrintWriter(fw)) {
                         pw.println(output.toString());
-                      }
-               }
-               else if (redirectFile != null){
-                 try (PrintWriter pw = new PrintWriter(redirectFile) ){
-                    pw.println(output.toString());
-                 }
-               }
-               else{
-                System.out.println(output.toString());
-               }
-            }
-
-            else if(input.equals("pwd")){
-
-                if(errorRedirectFile != null){
+                    }
+                } else if (redirectFile != null) {
+                    try (PrintWriter pw = new PrintWriter(redirectFile)) {
+                        pw.println(output.toString());
+                    }
+                } else {
+                    System.out.println(output.toString());
+                }
+            } else if (input.equals("pwd")) {
+                if (errorRedirectFile != null) {
                     new PrintWriter(errorRedirectFile).close();
                 }
-
-                if(errorAppendFile != null){
-                    new FileWriter(errorAppendFile,true).close();
+                if (errorAppendFile != null) {
+                    new FileWriter(errorAppendFile, true).close();
                 }
 
                 String result = currentDirectory.getAbsolutePath();
 
-                if (appendFile != null){
-                    try (FileWriter fw = new FileWriter(appendFile , true);
-                PrintWriter pw = new PrintWriter(fw)){
-                    pw.println(result);
-                }
-                }
-                else if (redirectFile != null){
-                    try (PrintWriter pw = new PrintWriter(redirectFile)){
+                if (appendFile != null) {
+                    try (FileWriter fw = new FileWriter(appendFile, true);
+                         PrintWriter pw = new PrintWriter(fw)) {
                         pw.println(result);
                     }
-                }
-                else {
+                } else if (redirectFile != null) {
+                    try (PrintWriter pw = new PrintWriter(redirectFile)) {
+                        pw.println(result);
+                    }
+                } else {
                     System.out.println(result);
                 }
-            }
-
-            else if (input.startsWith("cd ")) {
-
+            } else if (input.startsWith("cd ")) {
                 String path = input.substring(3).trim();
-
                 File target;
 
                 if (path.startsWith("~")) {
@@ -196,7 +166,6 @@ public class Main {
                     target = new File(path);
                 } else {
                     target = new File(path);
-
                     if (!target.isAbsolute()) {
                         target = new File(currentDirectory, path);
                     }
@@ -207,31 +176,20 @@ public class Main {
                 } else {
                     System.out.println("cd: " + path + ": No such file or directory");
                 }
-            }
-
-            else if (input.startsWith("type ")) {
-             
-
-
+            } else if (input.startsWith("type ")) {
                 String command = input.substring(5);
 
                 if (errorRedirectFile != null) {
                     new PrintWriter(errorRedirectFile).close();
                 }
-
                 if (errorAppendFile != null) {
-                   new FileWriter(errorAppendFile, true).close();
+                    new FileWriter(errorAppendFile, true).close();
                 }
 
-                if (command.equals("echo")
-                        || command.equals("exit")
-                        || command.equals("type")
-                        || command.equals("pwd")
+                if (command.equals("echo") || command.equals("exit")
+                        || command.equals("type") || command.equals("pwd")
                         || command.equals("cd")) {
-
                     String result = command + " is a shell builtin";
-            
-
                     if (redirectFile != null) {
                         try (PrintWriter pw = new PrintWriter(redirectFile)) {
                             pw.println(result);
@@ -239,14 +197,10 @@ public class Main {
                     } else {
                         System.out.println(result);
                     }
-
                 } else {
-
                     File executable = findExecutable(command);
-
                     if (executable != null) {
                         String result = command + " is " + executable.getAbsolutePath();
-
                         if (redirectFile != null) {
                             try (PrintWriter pw = new PrintWriter(redirectFile)) {
                                 pw.println(result);
@@ -256,7 +210,6 @@ public class Main {
                         }
                     } else {
                         String result = command + ": not found";
-
                         if (redirectFile != null) {
                             try (PrintWriter pw = new PrintWriter(redirectFile)) {
                                 pw.println(result);
@@ -266,72 +219,51 @@ public class Main {
                         }
                     }
                 }
-            }
-
-            else {
-
+            } else {
                 String[] parts = parseCommand(input);
                 String command = parts[0];
-
                 File executable = findExecutable(command);
 
                 if (executable != null) {
+                    ProcessBuilder pb = new ProcessBuilder(parts);
+                    pb.directory(currentDirectory);
 
-                   ProcessBuilder pb = new ProcessBuilder(parts);
-                   pb.directory(currentDirectory);
-
-                    if (appendFile != null){
-
-                        pb.redirectOutput(
-                            ProcessBuilder.Redirect.appendTo(
-                                new File(appendFile)
-                            )
-                        );
-                    }
-                    else if ( redirectFile != null){
-
-                        pb.redirectOutput(
-                        new File(redirectFile)
-                        );
+                    if (appendFile != null) {
+                        pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(appendFile)));
+                    } else if (redirectFile != null) {
+                        pb.redirectOutput(new File(redirectFile));
                     }
 
-                    if(errorRedirectFile != null){
+                    if (errorRedirectFile != null) {
                         pb.redirectError(new File(errorRedirectFile));
+                    } else if (errorAppendFile != null) {
+                        pb.redirectError(ProcessBuilder.Redirect.appendTo(new File(errorAppendFile)));
                     }
 
                     Process process = pb.start();
 
                     if (redirectFile == null && appendFile == null) {
-                      process.getInputStream().transferTo(System.out);
+                        process.getInputStream().transferTo(System.out);
+                    }
+                    if (errorRedirectFile == null && errorAppendFile == null) {
+                        process.getErrorStream().transferTo(System.err);
                     }
 
-                 if (errorRedirectFile == null && errorAppendFile == null) {
-                    process.getErrorStream().transferTo(System.err);
-                 }
-
-                 process.waitFor();
-
+                    process.waitFor();
                 } else {
-                   String error = command + ": command not found";
+                    String error = command + ": command not found";
 
                     if (errorAppendFile != null) {
-
-                     try (
-                          FileWriter fw = new FileWriter(errorAppendFile, true);
-                          PrintWriter pw = new PrintWriter(fw)
-                        ) {
-                          pw.println(error);
+                        try (FileWriter fw = new FileWriter(errorAppendFile, true);
+                             PrintWriter pw = new PrintWriter(fw)) {
+                            pw.println(error);
                         }
-
-                    }        
-                     else if (errorRedirectFile != null) {
-
-                     try (PrintWriter pw = new PrintWriter(errorRedirectFile)) {
-                     pw.println(error);
-                      }
-                    }
-                    else {
-                         System.err.println(error);
+                    } else if (errorRedirectFile != null) {
+                        try (PrintWriter pw = new PrintWriter(errorRedirectFile)) {
+                            pw.println(error);
+                        }
+                    } else {
+                        System.err.println(error);
                     }
                 }
             }
