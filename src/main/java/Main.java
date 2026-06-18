@@ -248,12 +248,15 @@ public class Main {
 
             } else if (input.equals("jobs")) {
 
-                List<Job> runningJobs = new ArrayList<>();
+                List<Job> activeJobs = new ArrayList<>();
+                List<Job> doneJobs = new ArrayList<>();
 
                 for(Job job : jobs){
 
                     if (job.process.isAlive()){
-                        runningJobs.add(job);
+                       activeJobs.add(job);
+                    }else{
+                        doneJobs.add(job);
                     }
                 }
 
@@ -277,6 +280,22 @@ public class Main {
                       job.command
                     );
                 }
+
+                for(int i = 0 ; i< doneJobs.size() ; i++){
+
+                    Job jobs = doneJobs.get(i);
+
+                    char marker = '+';
+
+                    System.out.printf(
+                        "[%d]%c  %-24s%s%s%n",
+                        job.id,
+                        marker,
+                        "Done",
+                        job.command.replaceAll("\\s*&\\s*$","")
+                    );
+                }
+                jobs.removeAll(doneJobs);
 
             } else {
                 String[] parts = parseCommand(input);
