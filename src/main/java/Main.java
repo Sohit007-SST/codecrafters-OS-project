@@ -294,7 +294,7 @@ public class Main {
                     pb.directory(currentDirectory);
 
                     if (isBackground) {
-                        pb.inheritID();
+                        pb.inheritIO();
                         Process process = pb.start();
                         jobCounter++;
                         long pid = process.pid();
