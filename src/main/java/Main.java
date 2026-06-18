@@ -80,6 +80,18 @@ public class Main {
         }
     }
 
+    private static int nextJobId(List<Job> jobs) {
+        Set<Integer> usedIds = new HashSet<>();
+        for (Job job : jobs) {
+            usedIds.add(job.id);
+        }
+        int id = 1;
+        while (usedIds.contains(id)) {
+            id++;
+        }
+        return id;
+    }
+
     private static void reapJobs(List<Job> jobs) {
         List<Job> doneJobs = new ArrayList<>();
 
@@ -138,7 +150,6 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         File currentDirectory = new File(System.getProperty("user.dir"));
         List<Job> jobs = new ArrayList<>();
-        int jobCounter = 0;
 
         while (true) {
             Thread.sleep(100);
@@ -324,10 +335,10 @@ public class Main {
                         pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
                         pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                         Process process = pb.start();
-                        jobCounter++;
+                        int jobId = nextJobId(jobs);
                         long pid = process.pid();
-                        jobs.add(new Job(jobCounter, pid, String.join(" ", parts), process));
-                        System.out.println("[" + jobCounter + "] " + pid);
+                        jobs.add(new Job(jobId, pid, String.join(" ", parts), process));
+                        System.out.println("[" + jobId + "] " + pid);
                     } else {
                         if (appendFile != null) {
                             pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(appendFile)));
