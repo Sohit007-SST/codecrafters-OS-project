@@ -146,8 +146,82 @@ public class Main {
         jobs.removeAll(doneJobs);
     }
 
+    private static final Set<String> BUILTINS = new HashSet<>(
+        Arrays.asList("echo", "exit", "type", "pwd", "cd", "jobs")
+    );
+
+    private static boolean isBuiltin(String command) {
+        return BUILTINS.contains(command);
+    }
+
+    private static String runBuiltin(String[] cmd, File currentDirectory) {
+        switch (cmd[0]) {
+            case "echo": {
+                StringBuilder sb = new StringBuilder();
+                for (int i = 1; i < cmd.length; i++) {
+                    if (i > 1) sb.append(" ");
+                    sb.append(cmd[i]);
+                }
+                return sb.toString() + "\n";
+            }
+            case "pwd":
+                return currentDirectory.getAbsolutePath() + "\n";
+            case "type": {
+                if (cmd.length < 2) return "\n";
+                String command = cmd[1];
+                if (isBuiltin(command)) {
+                    return command + " is a shell builtin\n";
+                }
+                File executable = findExecutable(command);
+                if (executable != null) {
+                    return command + " is " + executable.getAbsolutePath() + "\n";
+                }
+                return command + ": not found\n";
+            }
+            default:
+                return "\n";
+        }
+    }
+
     private static void executePipeline(List<String[]> commands, File currentDirectory) throws Exception {
         int n = commands.size();
+
+        boolean leftIsBuiltin = isBuiltin(commands.get(0)[0]);
+        boolean rightIsBuiltin = isBuiltin(commands.get(n - 1)[0]);
+
+        if (n == 2 && leftIsBuiltin && rightIsBuiltin) {
+            String leftOutput = runBuiltin(commands.get(0), currentDirectory);
+            String rightOutput = runBuiltin(commands.get(1), currentDirectory);
+            System.out.print(rightOutput);
+            return;
+        }
+
+        if (n == 2 && leftIsBuiltin) {
+            String builtinOutput = runBuiltin(commands.get(0), currentDirectory);
+            ProcessBuilder pb = new ProcessBuilder(commands.get(1));
+            pb.directory(currentDirectory);
+            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+            pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+            Process p = pb.start();
+            p.getOutputStream().write(builtinOutput.getBytes());
+            p.getOutputStream().close();
+            p.waitFor();
+            return;
+        }
+
+        if (n == 2 && rightIsBuiltin) {
+            ProcessBuilder pb = new ProcessBuilder(commands.get(0));
+            pb.directory(currentDirectory);
+            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+            pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
+            Process p = pb.start();
+            p.getInputStream().transferTo(OutputStream.nullOutputStream());
+            p.waitFor();
+            String builtinOutput = runBuiltin(commands.get(1), currentDirectory);
+            System.out.print(builtinOutput);
+            return;
+        }
+
         Process[] processes = new Process[n];
 
         for (int i = 0; i < n; i++) {
