@@ -146,26 +146,26 @@ public class Main {
         jobs.removeAll(doneJobs);
     }
 
-    private static void executePipeline(List<String[]> commands, File currentDirectory) throws Exception {
-        int n = commands.size();
-        Process[] processes = new Process[n];
+   private static void executePipeline(List<String[]> commands, File currentDirectory) throws Exception {
+    int n = commands.size();
+    Process[] processes = new Process[n];
 
-        ProcessBuilder first = new ProcessBuilder(commands.get(0));
-        first.directory(currentDirectory);
-        first.redirectInput(ProcessBuilder.Redirect.INHERIT);
-        processes[0] = first.start();
+    for (int i = 0; i < n; i++) {
+        ProcessBuilder pb = new ProcessBuilder(commands.get(i));
+        pb.directory(currentDirectory);
+        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
 
-        for (int i = 1; i < n; i++) {
-            ProcessBuilder pb = new ProcessBuilder(commands.get(i));
-            pb.directory(currentDirectory);
+        if (i == 0) {
+            pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
+        }
 
-            if (i == n - 1) {
-                pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
-                pb.redirectError(ProcessBuilder.Redirect.INHERIT);
-            }
+        if (i == n - 1) {
+            pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+        }
 
-            processes[i] = pb.start();
+        processes[i] = pb.start();
 
+        if (i > 0) {
             final InputStream src = processes[i - 1].getInputStream();
             final OutputStream dst = processes[i].getOutputStream();
 
@@ -179,13 +179,12 @@ public class Main {
             pipeThread.setDaemon(true);
             pipeThread.start();
         }
-
-        processes[n - 1].getInputStream().transferTo(System.out);
-
-        for (Process p : processes) {
-            p.waitFor();
-        }
     }
+
+    for (Process p : processes) {
+        p.waitFor();
+    }
+}
 
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
