@@ -146,6 +146,47 @@ public class Main {
         jobs.removeAll(doneJobs);
     }
 
+    private static void executePipeline(List<String[]> commands, File currentDirectory) throws Exception {
+        int n = commands.size();
+        Process[] processes = new Process[n];
+
+        ProcessBuilder first = new ProcessBuilder(commands.get(0));
+        first.directory(currentDirectory);
+        first.redirectInput(ProcessBuilder.Redirect.INHERIT);
+        processes[0] = first.start();
+
+        for (int i = 1; i < n; i++) {
+            ProcessBuilder pb = new ProcessBuilder(commands.get(i));
+            pb.directory(currentDirectory);
+
+            if (i == n - 1) {
+                pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+                pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+            }
+
+            processes[i] = pb.start();
+
+            final InputStream src = processes[i - 1].getInputStream();
+            final OutputStream dst = processes[i].getOutputStream();
+
+            Thread pipeThread = new Thread(() -> {
+                try {
+                    src.transferTo(dst);
+                    dst.close();
+                } catch (IOException e) {
+                }
+            });
+            pipeThread.setDaemon(true);
+            pipeThread.start();
+        }
+
+        processes[n - 1].getInputStream().transferTo(System.out);
+
+        for (Process p : processes) {
+            p.waitFor();
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
         File currentDirectory = new File(System.getProperty("user.dir"));
@@ -190,6 +231,16 @@ public class Main {
                 String[] temp = input.split(" > ", 2);
                 input = temp[0];
                 redirectFile = temp[1];
+            }
+
+            if (input.contains(" | ")) {
+                String[] segments = input.split(" \\| ");
+                List<String[]> commands = new ArrayList<>();
+                for (String segment : segments) {
+                    commands.add(parseCommand(segment.trim()));
+                }
+                executePipeline(commands, currentDirectory);
+                continue;
             }
 
             if (input.equals("exit") || input.equals("exit 0")) {
