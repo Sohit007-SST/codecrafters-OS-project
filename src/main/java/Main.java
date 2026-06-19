@@ -183,83 +183,99 @@ public class Main {
         }
     }
 
+    private static void pipeStreams(InputStream src, OutputStream dst) {
+        Thread t = new Thread(() -> {
+            try {
+                byte[] buf = new byte[1];
+                int b;
+                while ((b = src.read(buf)) != -1) {
+                    dst.write(buf, 0, b);
+                    dst.flush();
+                }
+                dst.close();
+            } catch (IOException e) {
+            }
+        });
+        t.setDaemon(false);
+        t.start();
+    }
+
     private static void executePipeline(List<String[]> commands, File currentDirectory) throws Exception {
         int n = commands.size();
 
-        boolean leftIsBuiltin = isBuiltin(commands.get(0)[0]);
-        boolean rightIsBuiltin = isBuiltin(commands.get(n - 1)[0]);
+        PipedOutputStream[] pipeOuts = new PipedOutputStream[n - 1];
+        PipedInputStream[] pipeIns = new PipedInputStream[n - 1];
 
-        if (n == 2 && leftIsBuiltin && rightIsBuiltin) {
-            String leftOutput = runBuiltin(commands.get(0), currentDirectory);
-            String rightOutput = runBuiltin(commands.get(1), currentDirectory);
-            System.out.print(rightOutput);
-            return;
+        for (int i = 0; i < n - 1; i++) {
+            pipeOuts[i] = new PipedOutputStream();
+            pipeIns[i] = new PipedInputStream(pipeOuts[i], 65536);
         }
 
-        if (n == 2 && leftIsBuiltin) {
-            String builtinOutput = runBuiltin(commands.get(0), currentDirectory);
-            ProcessBuilder pb = new ProcessBuilder(commands.get(1));
-            pb.directory(currentDirectory);
-            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
-            pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
-            Process p = pb.start();
-            p.getOutputStream().write(builtinOutput.getBytes());
-            p.getOutputStream().close();
-            p.waitFor();
-            return;
-        }
-
-        if (n == 2 && rightIsBuiltin) {
-            ProcessBuilder pb = new ProcessBuilder(commands.get(0));
-            pb.directory(currentDirectory);
-            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
-            pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
-            Process p = pb.start();
-            p.getInputStream().transferTo(OutputStream.nullOutputStream());
-            p.waitFor();
-            String builtinOutput = runBuiltin(commands.get(1), currentDirectory);
-            System.out.print(builtinOutput);
-            return;
-        }
-
-        Process[] processes = new Process[n];
+        List<Process> processes = new ArrayList<>();
+        List<Thread> threads = new ArrayList<>();
 
         for (int i = 0; i < n; i++) {
-            ProcessBuilder pb = new ProcessBuilder(commands.get(i));
-            pb.directory(currentDirectory);
-            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+            String[] cmd = commands.get(i);
+            boolean builtin = isBuiltin(cmd[0]);
 
-            if (i == 0) {
-                pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
-            }
+            InputStream stageIn = (i == 0) ? null : pipeIns[i - 1];
+            OutputStream stageOut = (i == n - 1) ? System.out : pipeOuts[i];
 
-            if (i == n - 1) {
-                pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
-            }
+            if (builtin) {
+                final String output = runBuiltin(cmd, currentDirectory);
+                final OutputStream out = stageOut;
+                final InputStream in = stageIn;
 
-            processes[i] = pb.start();
-
-            if (i > 0) {
-                final InputStream src = processes[i - 1].getInputStream();
-                final OutputStream dst = processes[i].getOutputStream();
-
-                Thread pipeThread = new Thread(() -> {
+                Thread t = new Thread(() -> {
                     try {
-                        byte[] buf = new byte[1];
-                        int b;
-                        while ((b = src.read(buf)) != -1) {
-                            dst.write(buf, 0, b);
-                            dst.flush();
+                        if (in != null) {
+                            in.transferTo(OutputStream.nullOutputStream());
+                            in.close();
                         }
-                        dst.close();
+                        out.write(output.getBytes());
+                        out.flush();
+                        if (out != System.out) {
+                            out.close();
+                        }
                     } catch (IOException e) {
                     }
                 });
-                pipeThread.setDaemon(false);
-                pipeThread.start();
+                t.setDaemon(false);
+                t.start();
+                threads.add(t);
+
+            } else {
+                ProcessBuilder pb = new ProcessBuilder(cmd);
+                pb.directory(currentDirectory);
+                pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+
+                if (i == 0) {
+                    pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
+                }
+                if (i == n - 1) {
+                    pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+                }
+
+                Process p = pb.start();
+                processes.add(p);
+
+                if (stageIn != null) {
+                    final InputStream src = stageIn;
+                    final OutputStream dst = p.getOutputStream();
+                    pipeStreams(src, dst);
+                }
+
+                if (i < n - 1) {
+                    final InputStream src = p.getInputStream();
+                    final OutputStream dst = stageOut;
+                    pipeStreams(src, dst);
+                }
             }
         }
 
+        for (Thread t : threads) {
+            t.join();
+        }
         for (Process p : processes) {
             p.waitFor();
         }
