@@ -146,50 +146,92 @@ public class Main {
         jobs.removeAll(doneJobs);
     }
 
+    private static String runBuiltin(String[] cmd){
+
+        if(cmd[0].equals("echo")){
+
+            StringBuilder sb = new StringBuilder();
+
+            for(int i = 1 ; i<cmd.length ; i++){
+                if(i>1) sb.append(" ");
+                sb.append(cmd[i]);
+            }
+            return sb.toString() + "\n";
+        }
+
+        if(cmd[0].equals("type")){
+            String command = cmd[1];
+
+            if(command.equals("echo")
+              || command.equals("exit")
+              || command.equals("type")
+              || command.equals("pwd") 
+              || command.equals("cd") 
+              || command.equals("jobs")){
+
+                return command + " is a shell builtin\n";
+              }
+
+              File executable = findExecutable((command));
+
+              if(executable != null){
+                return command + " is " + executable.getAbsolutePath() + "\n";
+               }
+
+               return command + ": not found\n";
+        }
+        return null;
+    }
+
     private static void executePipeline(List<String[]> commands, File currentDirectory) throws Exception {
-        int n = commands.size();
-        Process[] processes = new Process[n];
+        
+        if(commands.size() == 2){
 
-        for (int i = 0; i < n; i++) {
-            ProcessBuilder pb = new ProcessBuilder(commands.get(i));
-            pb.directory(currentDirectory);
-            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+            String[] left = commands.get(0);
+            String[] right = commands.get(1);
 
-            if (i == 0) {
-                pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
+            String leftBuiltin = runBuiltin(left);
+
+            if(leftBuiltin != null){
+
+                ProcessBuilder pb = new ProcessBuilder(right);
+                pb.directory(currentDirectory);
+
+                Process p = pb.start();
+
+                p.getOutputStream().write(leftBuiltin.getBytes());
+                p.getOutputStream().close();
+
+                p.getInputStream().transferTo(System.out);
+
+                p.waitFor();
+                return;
             }
 
-            if (i == n - 1) {
-                pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
-            }
+            String rightBuiltin = runBuiltin(right);
 
-            processes[i] = pb.start();
+            if(rightBuiltin != null){
+             
+                ProcessBuilder pb = new ProcessBuilder(left);
+                pb.directory(currentDirectory);
 
-            if (i > 0) {
-                final InputStream src = processes[i - 1].getInputStream();
-                final OutputStream dst = processes[i].getOutputStream();
+                Process p = pb.start();
+                p.getInputStream().transferTo(OutputStream.nullOutputStream());
 
-                Thread pipeThread = new Thread(() -> {
-                    try {
-                        byte[] buf = new byte[1];
-                        int b;
-                        while ((b = src.read(buf)) != -1) {
-                            dst.write(buf, 0, b);
-                            dst.flush();
-                        }
-                        dst.close();
-                    } catch (IOException e) {
-                    }
-                });
-                pipeThread.setDaemon(false);
-                pipeThread.start();
+                p.waitFor();
+
+                System.out.println(rightBuiltin);
+                return;
             }
         }
+
+        int n = commands.size();
+        
 
         for (Process p : processes) {
             p.waitFor();
         }
-    }
+    }    
 
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
